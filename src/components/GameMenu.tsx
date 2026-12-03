@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ChevronLeft, CircleHelp, RotateCcw } from 'lucide-react'
+import { ChevronLeft, CircleHelp, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { RulesSheet } from '@/components/RulesSheet'
 import { useBackGuard } from '@/hooks/useBackGuard'
+import { isMuted, setMuted } from '@/lib/sound'
 import type { Action, Dispatch } from '@/game/engine'
 import type { GameState } from '@/game/types'
 
@@ -11,6 +12,7 @@ type Props = { state: GameState; dispatch: Dispatch }
 
 export function GameMenu({ state, dispatch }: Props) {
   const [dialog, setDialog] = useState<'restart' | 'exit' | null>(null)
+  const [muted, setMutedState] = useState(isMuted)
   const inRound = state.round !== null
   useBackGuard(inRound, () => setDialog('exit'))
 
@@ -27,6 +29,15 @@ export function GameMenu({ state, dispatch }: Props) {
         </Button>
       )}
       <div className="ml-auto flex gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Sonido"
+          aria-pressed={!muted}
+          onClick={() => { setMuted(!muted); setMutedState(!muted) }}
+        >
+          {muted ? <VolumeX className="size-6" /> : <Volume2 className="size-6" />}
+        </Button>
         <RulesSheet>
           <Button variant="ghost" size="icon" aria-label="Reglas">
             <CircleHelp className="size-6" />

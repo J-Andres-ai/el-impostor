@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Colores de los tokens de DESIGN.md (--color-bg).
-const BG = '#16120f'
+const BG = '#f5f7ff'
 
 export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages sirve el sitio en /el-impostor/ (build y preview); en desarrollo y en los E2E, en /.

@@ -1,8 +1,12 @@
+import { useEffect } from 'react'
+import { play } from '@/lib/sound'
+
 /**
  * Tarjeta secreta del reparto (§6.4): IDÉNTICA para inocentes e impostores. Mismo papel,
  * tamaño, tipografía y animación; lo único que cambia es `text`. No recibe el rol.
  */
 export function SecretCard({ text }: { text: string }) {
+  useEffect(() => play('card'), [])
   return (
     <div
       data-open="true"

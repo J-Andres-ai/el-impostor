@@ -3,6 +3,7 @@ import { initialState, reducer, debugAllowed } from '@/game/engine'
 import { load, save } from '@/game/storage'
 import { GameMenu } from '@/components/GameMenu'
 import { useWakeLock } from '@/hooks/useWakeLock'
+import { play } from '@/lib/sound'
 import { Home } from '@/screens/Home'
 import { Setup } from '@/screens/Setup'
 import { Reveal } from '@/screens/Reveal'
@@ -18,6 +19,12 @@ export default function App() {
     if (debugAllowed()) window.__impostorDebug = { state, dispatch }
   }, [state])
   useWakeLock(state.round !== null)
+  // Clic en cualquier botón activo (los deshabilitados no disparan click).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => (e.target as Element).closest('button') && play('tap')
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
 
   const props = { state, dispatch }
   // Fundido por sub-paso (votante, turno de reparto), igual para todos los roles. La tarjeta

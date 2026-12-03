@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { NextButton } from '@/components/NextButton'
 import type { Dispatch } from '@/game/engine'
+import { play } from '@/lib/sound'
 import type { Announcement, GameState } from '@/game/types'
 
 // Textos exactos de §1.4.
@@ -17,6 +18,8 @@ const delay = (i: number) => ({ '--delay': `${Math.round(160 * (1 - 0.75 ** i))}
 export function Result({ state, dispatch }: { state: GameState; dispatch: Dispatch }) {
   const { phase, round, players } = state
   const record = round?.history.at(-1)
+  // Mismo redoble para cualquier anuncio: remata a los 400 ms, cuando aterriza el anuncio.
+  useEffect(() => play('drum'), [])
   if (phase.name !== 'result' || !record) return null
 
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? ''

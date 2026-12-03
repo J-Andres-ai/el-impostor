@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { NextButton } from '@/components/NextButton'
 import { PlayerTile } from '@/components/PlayerTile'
 import { Button } from '@/components/ui/button'
 import type { Dispatch } from '@/game/engine'
+import { play } from '@/lib/sound'
 import type { GameState, RoundKind, Winner } from '@/game/types'
 
 const KIND_LABEL: Record<Exclude<RoundKind, 'normal'>, string> = {
@@ -24,6 +26,7 @@ function title(winner: Winner, kind: RoundKind) {
 /** Fin de ronda: la única pantalla (con Result) que usa colores de equipo y revela el tipo. */
 export function End({ state, dispatch }: { state: GameState; dispatch: Dispatch }) {
   const { phase, round, players } = state
+  useEffect(() => play('fanfare'), [])
   if (phase.name !== 'end' || !round) return null
 
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? ''

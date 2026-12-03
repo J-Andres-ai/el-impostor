@@ -104,3 +104,23 @@ Restricciones de §7.3 comprobadas en la página de prueba (capturas en `.impecc
 **Excepciones registradas:** las etiquetas en mayúsculas ("Vuelta 1", "Categorías") usan la letra de placa sin tracking. Son parte de la dirección "Letrero de combi" (Hallmark gate 54). El stamp de Hallmark (gate 20) no aplica: esto fue una auditoría, no una página construida con Hallmark.
 
 **Gusto aprendido:** en este juego el movimiento sirve a la privacidad antes que al lucimiento. Todo dura lo mismo sea cual sea el rol, la tarjeta se va sin animación y los pasos repetidos solo funden.
+
+## Paleta clara y sonido (diciembre 2026)
+
+A pedido del usuario, la paleta oscura "Letrero de combi" pasa a **blanco y azul eléctrico**. Se mantienen la letra de placa, el boleto troquelado y la coreografía.
+
+| Token | Valor | Contraste |
+|---|---|---|
+| `bg` / `surface` | `#f5f7ff` / `#ffffff` | — |
+| `text` | `#0b1233` | 17.1:1 sobre el fondo |
+| `muted` | `#4a5578` | 6.9:1 |
+| `accent` (títulos y botón principal) | `#2346e8`, con texto blanco | 6.3:1 sobre el fondo; 6.8:1 con blanco |
+| `paint` (sombra de la placa) | `#ffc83d` | decorativa, nunca como texto |
+| `surface-raised` (tarjeta secreta) | `#ffd84d` con tinta `#0b1233` | 13.2:1 |
+| `border` | `#7f8bba` | 3.1:1: los campos se distinguen (WCAG 1.4.11) |
+| `impostor` / `inocente` | `#c8211b` / `#0a7a45` | 5.3:1 / 5.1:1 |
+| `destructive` | `#c21f1f`, con texto blanco | 6.0:1 |
+
+El inocente pasa de azul a verde para no confundirse con el acento.
+
+**Sonido** (`src/lib/sound.ts`): sintetizado con Web Audio, sin archivos ni red. Clic en cada botón, dos notas al mostrar la tarjeta, redoble de 400 ms en Result que remata con el anuncio, y arpegio en End. Ningún sonido depende del rol ni del tipo de ronda. Se silencia desde el menú y la preferencia se guarda en `localStorage`.

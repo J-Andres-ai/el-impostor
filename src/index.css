@@ -6,19 +6,20 @@
 
 /* Tokens del sistema de diseño (docs/blueprint.md §7.2). Valores y razones: DESIGN.md */
 @theme {
-  --color-bg: #16120f;
-  --color-surface: #231d18;
-  --color-surface-raised: #f2ebdc;
-  --color-border: #3d342c;
-  --color-text: #f4efe4;
-  --color-muted: #a89d8f;
-  --color-accent: #f5c518;
-  --color-accent-ink: #16120f;
-  --color-impostor: #f2564b;
-  --color-inocente: #4fa8f0;
-  --color-destructive: #b42324;
-  --color-ink: #16120f; /* tinta sobre la tarjeta secreta */
-  --color-paint: #d7261e; /* sombra de la letra pintada, nunca como texto */
+  /* Paleta clara "blanco y azul eléctrico". Contrastes AA en DESIGN.md. */
+  --color-bg: #f5f7ff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffd84d; /* la tarjeta secreta: boleto amarillo */
+  --color-border: #7f8bba; /* 3.1:1 sobre el fondo: los campos se distinguen */
+  --color-text: #0b1233;
+  --color-muted: #4a5578;
+  --color-accent: #2346e8;
+  --color-accent-ink: #ffffff;
+  --color-impostor: #c8211b;
+  --color-inocente: #0a7a45;
+  --color-destructive: #c21f1f;
+  --color-ink: #0b1233; /* tinta sobre la tarjeta secreta */
+  --color-paint: #ffc83d; /* sombra de la letra pintada, nunca como texto */
 
   --font-display: "Big Shoulders Variable", "Arial Narrow", sans-serif;
   --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -53,7 +54,7 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     background: var(--color-bg);
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
