@@ -22,7 +22,7 @@ export function GameMenu({ state, dispatch }: Props) {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 mx-auto flex max-w-[30rem] items-center gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 bg-[linear-gradient(var(--color-bg)_calc(100%-1.25rem),transparent)]">
+    <header className="fixed inset-x-0 top-0 z-40 mx-auto flex max-w-(--columna) items-center gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 bg-[linear-gradient(var(--color-bg)_calc(100%-1.25rem),transparent)]">
       {state.phase.name === 'setup' && (
         <Button variant="ghost" size="icon" aria-label="Volver al inicio" onClick={() => dispatch({ type: 'GO_HOME' })}>
           <ChevronLeft className="size-6" />

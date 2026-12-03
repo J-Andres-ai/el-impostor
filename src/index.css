@@ -106,13 +106,13 @@
 /* Tamaño de la placa de cada pantalla (Home usa uno mayor). */
 @utility placa-pantalla { font-size: clamp(2.25rem, 16cqi, 6rem); }
 
-/* Pantalla: columna de 30rem centrada, con espacio para el menú arriba y el dock abajo. */
+/* Pantalla: columna centrada (--columna), con espacio para el menú arriba y el dock abajo. */
 @utility pantalla {
   container-type: inline-size;
   margin-inline: auto;
   display: flex;
   min-height: 100dvh;
-  max-width: 30rem;
+  max-width: var(--columna);
   flex-direction: column;
   gap: 1.5rem;
   padding: calc(4rem + env(safe-area-inset-top)) 1.25rem calc(7rem + env(safe-area-inset-bottom));
@@ -126,12 +126,16 @@
   bottom: 0;
   margin-inline: auto;
   display: flex;
-  max-width: 30rem;
+  max-width: var(--columna);
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom));
   background: linear-gradient(transparent, var(--color-bg) 1.5rem);
 }
+
+/* Ancho de la columna: celular primero; en PC y laptop se ensancha para no verse como vista móvil. */
+:root { --columna: 30rem; }
+@media (min-width: 1024px) { :root { --columna: 44rem; } }
 
 /* transitions.dev · Panel reveal (07), mapeado a los tokens. Igual para todos los roles. */
 :root {

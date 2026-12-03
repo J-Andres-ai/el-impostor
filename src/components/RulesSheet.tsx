@@ -19,7 +19,7 @@ export function RulesSheet({ children }: { children: ReactNode }) {
   return (
     <Sheet>
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-[30rem] rounded-t-[var(--radius-card)] border-x px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-(--columna) rounded-t-[var(--radius-card)] border-x px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <SheetHeader className="px-0 pt-6">
           <SheetTitle className="placa text-5xl text-accent">Reglas</SheetTitle>
           <SheetDescription className="sr-only">Cómo se juega El Impostor</SheetDescription>
