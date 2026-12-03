@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { ChevronLeft, CircleHelp, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import { ChevronLeft, CircleHelp, RotateCcw, Vibrate, VibrateOff, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { RulesSheet } from '@/components/RulesSheet'
 import { IslandAction, StatusIsland } from '@/components/StatusIsland'
 import { useBackGuard } from '@/hooks/useBackGuard'
+import { isVibrationOn, setVibrationOn } from '@/lib/haptics'
 import { isMuted, setMuted } from '@/lib/sound'
 import { statusLabel } from '@/game/status'
 import type { Action, Dispatch } from '@/game/engine'
@@ -17,6 +18,7 @@ export function GameMenu({ state, dispatch }: Props) {
   const [dialog, setDialog] = useState<'restart' | 'exit' | null>(null)
   const [open, setOpen] = useState(false)
   const [muted, setMutedState] = useState(isMuted)
+  const [vibration, setVibrationState] = useState(isVibrationOn)
   const pill = useRef<HTMLButtonElement>(null)
   const inRound = state.round !== null
   // Atrás del celular: primero cierra la isla; con ella cerrada, pide confirmar la salida.
@@ -52,6 +54,12 @@ export function GameMenu({ state, dispatch }: Props) {
           label="Sonido"
           aria-pressed={!muted}
           onClick={() => { setMuted(!muted); setMutedState(!muted) }}
+        />
+        <IslandAction
+          icon={vibration ? Vibrate : VibrateOff}
+          label="Vibración"
+          aria-pressed={vibration}
+          onClick={() => { setVibrationOn(!vibration); setVibrationState(!vibration) }}
         />
         <RulesSheet onCloseAutoFocus={focusPill}>
           <IslandAction icon={CircleHelp} label="Reglas" onClick={() => setOpen(false)} />

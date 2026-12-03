@@ -87,7 +87,7 @@ Restricciones de §7.3 comprobadas en la página de prueba (capturas en `.impecc
 - **Ficha (`PlayerTile`):** `surface`, `radius-card`, `border`. Seleccionada: anillo `accent` de 3 px. Propia: opacidad 50 % y nota "Tú". El nombre va en display con `clamp(1.125rem,6cqi,1.5rem)`.
 - **Chips de categoría:** `ToggleGroup` outline de 48 px. Encendido: fondo `accent` y tinta `accent-ink`.
 - **Dock y menú:** los dos fijos, con un degradado hacia `bg` para que el contenido pase por debajo sin chocar.
-- **Result:** el anuncio va arriba y aterriza a los 400 ms; las barras crecen en ola (0, 40, 70, 92… tope 160 ms). Tiempos idénticos para los cuatro anuncios.
+- **Result:** el anuncio va arriba y aterriza tras la pausa de suspenso (900 ms desde diciembre de 2026; ver Vibración y game feel); las barras crecen en ola (0, 40, 70, 92… tope 160 ms). Tiempos idénticos para los cuatro anuncios.
 - **`NextButton`:** ignora los toques de sus primeros 300 ms tras cada cambio de fase, sin cambio visual.
 
 ## Hallazgos del Paso 14 (resueltos)
@@ -131,7 +131,7 @@ Cápsula flotante arriba al centro, al estilo de la Dynamic Island: `src/compone
 
 - **Dónde:** en todas las pantallas menos Inicio. En Jugadores, el botón ‹ se queda aparte a la izquierda porque es navegación principal.
 - **Cerrada:** muestra en qué punto va la partida: `5 jugadores`, `Reparto · 2 de 5`, `Reparto listo`, `Vuelta 1 · Pista 2 de 5`, `Vuelta 1 · Voto 3 de 5`, `Vuelta 1 · Resultado`, `Fin de la ronda`.
-- **Abierta:** muestra Sonido, Reglas y Reiniciar (este solo durante la ronda), cada una con ícono y nombre.
+- **Abierta:** muestra Sonido, Vibración, Reglas y Reiniciar (este solo durante la ronda), cada una con ícono y nombre. Las acciones se reparten el ancho: cuatro caben a 320 px.
 - **Cierre:** al tocar fuera, con Escape, al tocar la píldora o con Atrás del celular. Durante la ronda, Atrás primero cierra la isla y la siguiente vez pide confirmar la salida.
 - **Privacidad:** el texto depende solo de la fase y del avance de turnos, nunca del rol ni del tipo de ronda. Lo prueban `status.test.ts` (las 5 rondas sorpresa dan los mismos textos que una normal) y el E2E de indistinguibilidad.
 - **Color:** azul marino `--color-text` con texto `--color-bg` (16:1). El foco va en claro dentro de la isla porque el anillo azul no contrasta sobre el marino.
@@ -142,3 +142,37 @@ Cápsula flotante arriba al centro, al estilo de la Dynamic Island: `src/compone
   - presionar la píldora hunde toda la isla (`scale` 0.97);
   - al cambiar el texto, solo un fundido de 140 ms;
   - con movimiento reducido no crece y solo funde.
+
+## Vibración y game feel (diciembre 2026)
+
+**Vibración** (`src/lib/haptics.ts`, librería `web-haptics`): es el único punto de la app que vibra, y solo en estos momentos.
+
+| Momento | Pantalla | Patrón |
+|---|---|---|
+| Tocar a un jugador para votar | Vote | `selection` (muy suave) |
+| Confirmar voto | Vote | `light` (suave) |
+| Aterriza el anuncio de expulsión o empate | Result, a los 900 ms | `medium` |
+| Aparece el ganador | End | `success` |
+
+- Nunca vibra al mostrar u ocultar la tarjeta, en el reparto, en las pantallas de turno ni en las pistas.
+- La vibración depende solo de lo que ya muestra la pantalla, nunca del rol ni del tipo de ronda: los cuatro anuncios vibran igual.
+- El interruptor "Vibración" va en la isla. Está activado por defecto y la preferencia se guarda en `localStorage` (`impostor:vibracion`), como la del sonido.
+- En Android la intensidad se simula con pulsos cortos. En iPhone (iOS 18 o superior), la librería activa el interruptor nativo del sistema.
+- Lo prueban `e2e/vibracion.spec.ts` (nada en el reparto ni en las pistas, y nada con el interruptor apagado) y el E2E de indistinguibilidad (mismas vibraciones en las 5 rondas sorpresa).
+
+**Game feel** (skill `game-feel`, solo en Result y End):
+
+- **Pausa de suspenso:**
+  - `SUSPENSE_MS` = 900 ms, en `src/lib/sound.ts`; en CSS es `--suspenso`.
+  - Las barras crecen, todo queda quieto mientras sube el redoble, y el anuncio aterriza con el golpe del redoble y la vibración.
+  - Dura lo mismo para cualquier resultado y tipo de ronda.
+  - Con movimiento reducido la pausa se mantiene, porque no es movimiento.
+- **Impacto de expulsión:** "Sale X" se sacude 180 ms con una oscilación amortiguada de 6 px como máximo. Es igual sea quien sea el expulsado. En un empate no hay sacudida.
+- **End con ganador:**
+  - el título entra con sobrepaso (`--ease-back`, 480 ms);
+  - salta confeti: 14 piezas fijas, en el color del bando, amarillo y azul, durante 1,1 s, sin salir de la columna;
+  - las fichas del bando ganador brincan en ola (60 ms entre una y otra, tope de 8);
+  - suena el arpegio.
+- **End troll** (Sin impostores, Todos impostores): el letrero se tambalea (900 ms), todas las fichas niegan con la cabeza y suena un trombón triste.
+- **Dónde no hay:** en el reparto, en las pistas ni en los botones Siguiente.
+- **Movimiento reducido:** sin sacudidas, saltos ni confeti; los títulos de End solo funden.

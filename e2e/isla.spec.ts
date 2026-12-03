@@ -10,10 +10,10 @@ test('isla de estado: muestra el avance y su menú se cierra sin salir de la ron
   const before = await phase(page)
   const acciones = page.locator('#isla-acciones')
 
-  // Abrir: aparecen Sonido, Reglas y Reiniciar.
+  // Abrir: aparecen Sonido, Vibración, Reglas y Reiniciar.
   await pill(page).click()
   await expect(pill(page)).toHaveAttribute('aria-expanded', 'true')
-  await expect(acciones.getByRole('button')).toHaveText(['Sonido', 'Reglas', 'Reiniciar'])
+  await expect(acciones.getByRole('button')).toHaveText(['Sonido', 'Vibración', 'Reglas', 'Reiniciar'])
 
   // Tocar fuera la cierra y no hace nada más.
   await page.mouse.click(8, 500)

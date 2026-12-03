@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { RoundKind } from '../src/game/types'
-import { NAMES4, expel, islaText, menu, next, phase, playVuelta, revealAll, roles, skeleton as skeletonOf, startRound, state, voteAll, main } from './helpers'
+import { NAMES4, expel, islaText, menu, mockVibrate, next, phase, playVuelta, revealAll, roles, skeleton as skeletonOf, startRound, state, vibrationLog, voteAll, main } from './helpers'
 
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
 
@@ -147,17 +147,28 @@ async function walk(page: Page, forceKind: RoundKind) {
   const { vivos } = await roles(page)
   await voteAll(page, (voter) => (voter === vivos[0] ? vivos[1] : vivos[0]), async () => { shots.voto.push(await skeleton(page)) })
   shots.resultado.push(await skeleton(page))
+  // Suspenso: mismos tiempos de animación y mismas vibraciones (8 de los votos + la del anuncio).
+  shots.suspenso = [await page.evaluate(() => [...document.querySelectorAll('.anuncio, .anuncio-fondo, .impacto')]
+    .map((el) => { const c = getComputedStyle(el); return `${c.animationName} ${c.animationDuration} ${c.animationDelay}` }).join(' | '))]
+  await expect.poll(async () => (await vibrationLog(page)).length).toBe(2 * NAMES4.length + 1)
+  const log = await vibrationLog(page)
+  shots.vibracion = log.map((v) => v.p)
+  // La vibración del anuncio llega tras la pausa (900 ms desde el último Confirmar voto, más el render).
+  const gap = log.at(-1)!.t - log.at(-2)!.t
+  expect(gap, `${forceKind} · pausa de suspenso`).toBeGreaterThanOrEqual(900)
+  expect(gap, `${forceKind} · pausa de suspenso`).toBeLessThan(2000)
   return shots
 }
 
-test('indistinguible: una ronda sorpresa se ve igual que una normal salvo nombres y palabras', async ({ page }) => {
+test('indistinguible: una ronda sorpresa se ve, suena a tiempo y vibra igual que una normal salvo nombres y palabras', async ({ page }) => {
+  await page.addInitScript(mockVibrate)
   const normal = await walk(page, 'normal')
   // Dentro de una ronda normal, la tarjeta del impostor y la del inocente son idénticas.
   // (la isla sí avanza: 1 de 4, 2 de 4…; aquí se compara solo la estructura)
   expect(new Set(normal.tarjeta.map((x) => x.split(' | isla: ')[0])).size).toBe(1)
   for (const kind of ['sin-impostores', 'todos-impostores', 'uno-contra-todos', 'caos', 'broma'] as const) {
     const other = await walk(page, kind)
-    for (const screen of ['turno', 'tarjeta', 'pistas', 'votoTurno', 'voto'] as const) {
+    for (const screen of ['turno', 'tarjeta', 'pistas', 'votoTurno', 'voto', 'suspenso', 'vibracion'] as const) {
       expect(other[screen], `${kind} · ${screen}`).toEqual(normal[screen]) // turno a turno
     }
   }

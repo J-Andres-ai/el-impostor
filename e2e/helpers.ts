@@ -11,6 +11,23 @@ export const phase = async (page: Page): Promise<Phase> => (await state(page)).p
 /** Botón principal del dock, ya armado (ignora toques en sus primeros 300 ms). */
 export const next = (page: Page) => page.locator('.dock [data-armed]').first().click()
 
+declare global { interface Window { __vib?: { p: string; t: number }[] } }
+
+/**
+ * Simulacro de navigator.vibrate que anota cada patrón y su instante. Se instala con
+ * page.addInitScript(mockVibrate): web-haptics decide si hay vibración al cargar la app.
+ */
+export function mockVibrate() {
+  const log: { p: string; t: number }[] = []
+  window.__vib = log
+  Object.defineProperty(navigator, 'vibrate', {
+    configurable: true,
+    value: (p: VibratePattern) => { log.push({ p: JSON.stringify(p), t: performance.now() }); return true },
+  })
+}
+export const vibrationLog = (page: Page) => page.evaluate(() => window.__vib ?? [])
+export const vibrations = async (page: Page) => (await vibrationLog(page)).map((v) => v.p)
+
 /** Isla de estado: la píldora y su texto. */
 export const pill = (page: Page) => page.getByRole('button', { name: /^Menú/ })
 export const islaText = (page: Page) => page.locator('.isla-pastilla').textContent()

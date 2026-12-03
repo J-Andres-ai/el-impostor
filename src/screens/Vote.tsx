@@ -1,6 +1,7 @@
 import { NextButton } from '@/components/NextButton'
 import { PlayerTile } from '@/components/PlayerTile'
 import type { Dispatch } from '@/game/engine'
+import { vibrate } from '@/lib/haptics'
 import type { GameState } from '@/game/types'
 
 export function Vote({ state, dispatch }: { state: GameState; dispatch: Dispatch }) {
@@ -40,13 +41,13 @@ export function Vote({ state, dispatch }: { state: GameState; dispatch: Dispatch
               note={self ? 'Tú' : undefined}
               disabled={self}
               selected={phase.selected === s.playerId}
-              onSelect={() => dispatch({ type: 'SELECT_VOTE', targetId: s.playerId })}
+              onSelect={() => { vibrate('elegir'); dispatch({ type: 'SELECT_VOTE', targetId: s.playerId }) }}
             />
           )
         })}
       </div>
       <div className="dock">
-        <NextButton key={key} disabled={!phase.selected} onPress={() => dispatch({ type: 'CONFIRM_VOTE', expect: phase })}>
+        <NextButton key={key} disabled={!phase.selected} onPress={() => { vibrate('confirmar'); dispatch({ type: 'CONFIRM_VOTE', expect: phase }) }}>
           Confirmar voto
         </NextButton>
       </div>

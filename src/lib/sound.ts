@@ -1,7 +1,10 @@
 // Sonidos sintetizados con Web Audio: sin archivos ni red, funcionan en modo avión.
-// Ningún sonido depende del rol ni del tipo de ronda: el oído no puede delatar a nadie.
+// Ningún sonido depende del rol ni del tipo de ronda antes de End: el oído no puede delatar a nadie.
 
-export type Sound = 'tap' | 'card' | 'drum' | 'fanfare'
+export type Sound = 'tap' | 'card' | 'drum' | 'fanfare' | 'trombone'
+
+/** Pausa de suspenso de Result: el redoble dura esto y el anuncio aterriza cuando remata. Siempre igual. */
+export const SUSPENSE_MS = 900
 
 const KEY = 'impostor:sonido'
 let ctx: AudioContext | null = null
@@ -52,16 +55,22 @@ const SOUNDS: Record<Sound, (c: AudioContext) => void> = {
     tone(c, { freq: 660, dur: 0.14, type: 'triangle', gain: 0.18 })
     tone(c, { freq: 990, at: 0.09, dur: 0.24, type: 'triangle', gain: 0.18 })
   },
-  // Result: redoble de 400 ms que remata justo cuando aterriza el anuncio (anuncio, 400 ms).
+  // Result: redoble que crece durante la pausa de suspenso y remata justo cuando aterriza el anuncio.
   drum: (c) => {
-    for (let i = 0; i < 12; i++) hit(c, i * 0.033, 0.04 + i * 0.012)
-    tone(c, { freq: 130, to: 55, at: 0.4, dur: 0.4, gain: 0.35 })
-    hit(c, 0.4, 0.25, 0.25)
+    const end = SUSPENSE_MS / 1000
+    const n = Math.round(end / 0.033)
+    for (let i = 0; i < n; i++) hit(c, i * 0.033, 0.04 + (i / n) * 0.14)
+    tone(c, { freq: 130, to: 55, at: end, dur: 0.4, gain: 0.35 })
+    hit(c, end, 0.25, 0.25)
   },
-  // Final: arpegio ascendente, igual para todos los finales.
+  // Final con ganador: arpegio ascendente.
   fanfare: (c) =>
     [523, 659, 784, 1047].forEach((freq, i) =>
       tone(c, { freq, at: i * 0.11, dur: i === 3 ? 0.55 : 0.16, type: 'triangle', gain: 0.16 })),
+  // Final de ronda troll (Sin impostores, Todos impostores): trombón triste que baja, la versión burlona.
+  trombone: (c) =>
+    [392, 370, 349, 330].forEach((freq, i) =>
+      tone(c, { freq, to: i === 3 ? 262 : undefined, at: i * 0.3, dur: i === 3 ? 0.7 : 0.26, type: 'sawtooth', gain: 0.06 })),
 }
 
 export function play(sound: Sound) {

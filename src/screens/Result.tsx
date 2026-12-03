@@ -1,7 +1,8 @@
 import { useEffect, type CSSProperties } from 'react'
 import { NextButton } from '@/components/NextButton'
 import type { Dispatch } from '@/game/engine'
-import { play } from '@/lib/sound'
+import { vibrate } from '@/lib/haptics'
+import { play, SUSPENSE_MS } from '@/lib/sound'
 import type { Announcement, GameState } from '@/game/types'
 
 // Textos exactos de §1.4.
@@ -18,8 +19,13 @@ const delay = (i: number) => ({ '--delay': `${Math.round(160 * (1 - 0.75 ** i))}
 export function Result({ state, dispatch }: { state: GameState; dispatch: Dispatch }) {
   const { phase, round, players } = state
   const record = round?.history.at(-1)
-  // Mismo redoble para cualquier anuncio: remata a los 400 ms, cuando aterriza el anuncio.
-  useEffect(() => play('drum'), [])
+  // Suspenso (game-feel): mismo redoble, misma pausa y misma vibración para cualquier anuncio y
+  // cualquier tipo de ronda. El anuncio aterriza a los SUSPENSE_MS y en ese instante vibra.
+  useEffect(() => {
+    play('drum')
+    const t = setTimeout(() => vibrate('anuncio'), SUSPENSE_MS)
+    return () => clearTimeout(t)
+  }, [])
   if (phase.name !== 'result' || !record) return null
 
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? ''
@@ -28,15 +34,15 @@ export function Result({ state, dispatch }: { state: GameState; dispatch: Dispat
   const tone = record.announcement === 'no-era-impostor' ? 'text-inocente' : 'text-impostor'
 
   return (
-    <main className="pantalla">
+    <main className="pantalla" style={{ '--suspenso': `${SUSPENSE_MS}ms` } as CSSProperties}>
       <p className="font-display text-2xl font-black uppercase text-muted">Votos de la vuelta {record.vuelta}</p>
 
-      {/* El anuncio va arriba: con 15 votantes el conteo baja del pliegue. Aterriza a los 400 ms,
-          cuando la ola de barras ya terminó. */}
+      {/* El anuncio va arriba: con 15 votantes el conteo baja del pliegue. Aterriza tras la pausa de
+          suspenso, cuando la ola de barras ya terminó. La expulsión lleva además un impacto de 180 ms. */}
       <section aria-live="polite" className="anuncio flex flex-col gap-2 py-2">
         {record.expelled ? (
           <>
-            <h1 className="placa placa-pantalla text-accent [overflow-wrap:anywhere]">Sale {nameOf(record.expelled)}</h1>
+            <h1 className="impacto placa placa-pantalla text-accent [overflow-wrap:anywhere]">Sale {nameOf(record.expelled)}</h1>
             <p className={`font-display text-3xl font-black uppercase text-balance ${tone}`}>{ANNOUNCEMENT[record.announcement]}</p>
           </>
         ) : (
