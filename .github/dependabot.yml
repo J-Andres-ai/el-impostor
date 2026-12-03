@@ -1,0 +1,17 @@
+# CN-008: avisos y PR semanales de actualización. Dependabot respeta el pin por SHA de las acciones
+# y actualiza el SHA junto con el comentario de versión.
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm usa el ecosistema npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      desarrollo:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

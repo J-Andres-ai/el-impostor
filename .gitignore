@@ -28,3 +28,8 @@ coverage
 graphify-out
 test-results
 playwright-report
+
+# Variables de entorno: nunca se suben (.env.example sí, como plantilla sin valores)
+.env
+.env.*
+!.env.example
