@@ -33,6 +33,9 @@
   --duration-fast: 140ms;
   --duration-base: 180ms;
   --duration-reveal: 320ms;
+  /* Resorte (rebote 0.2, ~350 ms visuales, 1.5 % de sobrepaso) para la isla: elemento "vivo". */
+  --ease-spring: linear(0, 0.041, 0.139, 0.265, 0.396, 0.523, 0.635, 0.732, 0.81, 0.873, 0.92, 0.955, 0.98, 0.996, 1.006, 1.012, 1.015, 1.015, 1.014, 1.013, 1.011, 1.009, 1.007, 1.005, 1);
+  --duration-spring: 500ms;
 }
 
 /* Alias para los componentes de shadcn: apuntan a los tokens de arriba. */
@@ -136,6 +139,87 @@
 /* Ancho de la columna: celular primero; en PC y laptop se ensancha para no verse como vista móvil. */
 :root { --columna: 30rem; }
 @media (min-width: 1024px) { :root { --columna: 44rem; } }
+
+/* Isla de estado ("floating notch", al estilo de la Dynamic Island). Igual para todos los roles:
+   solo cambia el texto, que depende de la fase y nunca del rol (src/game/status.ts).
+   Un solo fondo azul marino que se recorta con clip-path (GPU, sin animar width/height):
+   cerrado es la píldora del texto (--pill-w lo mide StatusIsland); abierto, la caja entera. */
+.isla {
+  --pill-w: 10rem;
+  width: min(20rem, calc(100vw - 1.5rem));
+  pointer-events: none; /* solo reciben toques la píldora y, abierta, las acciones */
+  transform-origin: top center;
+  filter: drop-shadow(0 0.375rem 0.75rem color-mix(in oklch, var(--color-text) 22%, transparent));
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+/* Presionar la píldora hunde toda la isla, como un botón físico. */
+.isla:has(.isla-pastilla:active) { scale: 0.97; }
+.isla-fondo {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text);
+  clip-path: inset(0 max(0px, calc(50% - var(--pill-w) / 2)) calc(100% - 3rem) round 1.5rem);
+  /* Cerrar es respuesta: rápido y sin rebote. También suaviza el ancho cuando cambia el texto. */
+  transition: clip-path var(--duration-base) var(--ease-out);
+}
+.isla[data-open] .isla-fondo {
+  clip-path: inset(0 0.25rem 0.25rem round 1.75rem);
+  transition: clip-path var(--duration-spring) var(--ease-drawer);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .isla[data-open] .isla-fondo { transition-timing-function: var(--ease-spring); }
+}
+.isla-pastilla {
+  pointer-events: auto;
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 1.25rem 1rem;
+  border-radius: 1.5rem;
+  color: var(--color-bg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.isla-chevron { transition: rotate var(--duration-base) var(--ease-out); }
+.isla[data-open] .isla-chevron { rotate: 180deg; }
+/* Las acciones siguen a la caja: aparecen 80 ms después de que empieza a crecer y se van al instante. */
+.isla-acciones {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem 1rem;
+  opacity: 0;
+  translate: 0 -0.25rem;
+  transition: opacity 100ms var(--ease-out), translate 100ms var(--ease-out);
+}
+.isla[data-open] .isla-acciones {
+  pointer-events: auto;
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity var(--duration-base) var(--ease-out) 80ms, translate var(--duration-base) var(--ease-out) 80ms;
+}
+.isla-accion {
+  display: flex;
+  min-width: 4.5rem;
+  height: 4rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: var(--radius-control);
+  color: var(--color-bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: scale var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+.isla-accion:active { scale: 0.96; }
+@media (hover: hover) and (pointer: fine) {
+  .isla-accion:hover { background-color: color-mix(in oklch, var(--color-bg) 12%, transparent); }
+}
+/* El anillo azul del foco no contrasta sobre el marino: dentro de la isla va en claro. */
+.isla :focus-visible { outline-color: var(--color-bg); }
 
 /* transitions.dev · Panel reveal (07), mapeado a los tokens. Igual para todos los roles. */
 :root {

@@ -124,3 +124,21 @@ A pedido del usuario, la paleta oscura "Letrero de combi" pasa a **blanco y azul
 El inocente pasa de azul a verde para no confundirse con el acento.
 
 **Sonido** (`src/lib/sound.ts`): sintetizado con Web Audio, sin archivos ni red. Clic en cada botón, dos notas al mostrar la tarjeta, redoble de 400 ms en Result que remata con el anuncio, y arpegio en End. Ningún sonido depende del rol ni del tipo de ronda. Se silencia desde el menú y la preferencia se guarda en `localStorage`.
+
+## Isla de estado ("floating notch")
+
+Cápsula flotante arriba al centro, al estilo de la Dynamic Island: `src/components/StatusIsland.tsx`, estilos `.isla` en `src/index.css`, texto en `src/game/status.ts`.
+
+- **Dónde:** en todas las pantallas menos Inicio. En Jugadores, el botón ‹ se queda aparte a la izquierda porque es navegación principal.
+- **Cerrada:** muestra en qué punto va la partida: `5 jugadores`, `Reparto · 2 de 5`, `Reparto listo`, `Vuelta 1 · Pista 2 de 5`, `Vuelta 1 · Voto 3 de 5`, `Vuelta 1 · Resultado`, `Fin de la ronda`.
+- **Abierta:** muestra Sonido, Reglas y Reiniciar (este solo durante la ronda), cada una con ícono y nombre.
+- **Cierre:** al tocar fuera, con Escape, al tocar la píldora o con Atrás del celular. Durante la ronda, Atrás primero cierra la isla y la siguiente vez pide confirmar la salida.
+- **Privacidad:** el texto depende solo de la fase y del avance de turnos, nunca del rol ni del tipo de ronda. Lo prueban `status.test.ts` (las 5 rondas sorpresa dan los mismos textos que una normal) y el E2E de indistinguibilidad.
+- **Color:** azul marino `--color-text` con texto `--color-bg` (16:1). El foco va en claro dentro de la isla porque el anillo azul no contrasta sobre el marino.
+- **Movimiento:**
+  - un solo fondo que se recorta con `clip-path`, sin animar ancho ni alto;
+  - abre con resorte (`--ease-spring`: `linear()` con rebote 0.2 y 1.5 % de sobrepaso; `--duration-spring` 500 ms) y cierra en 180 ms ease-out;
+  - las acciones aparecen 80 ms después de que empieza a crecer;
+  - presionar la píldora hunde toda la isla (`scale` 0.97);
+  - al cambiar el texto, solo un fundido de 140 ms;
+  - con movimiento reducido no crece y solo funde.

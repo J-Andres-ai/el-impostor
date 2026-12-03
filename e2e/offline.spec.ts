@@ -27,7 +27,8 @@ test('sin red tras la primera carga, la app carga y se juega', async ({ page, co
   await expect(page.locator('.boleto')).toBeVisible()
 
   // Diálogo de reglas: Radix inserta un <style> al bloquear el scroll (lo permite la CSP).
-  await page.getByRole('button', { name: 'Reglas' }).click()
+  await page.getByRole('button', { name: /^Menú/ }).click()
+  await page.locator('#isla-acciones').getByRole('button', { name: 'Reglas' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)

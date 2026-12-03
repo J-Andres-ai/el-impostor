@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { RoundKind } from '../src/game/types'
-import { NAMES4, expel, next, phase, playVuelta, revealAll, roles, skeleton, startRound, state, voteAll, main } from './helpers'
+import { NAMES4, expel, islaText, menu, next, phase, playVuelta, revealAll, roles, skeleton as skeletonOf, startRound, state, voteAll, main } from './helpers'
 
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
 
@@ -100,7 +100,7 @@ for (const [option, expected] of [['Otra ronda (mismos jugadores)', 'reveal'], [
     await revealAll(page)
     await playVuelta(page)
     await next(page) // cuadrícula
-    await page.getByRole('button', { name: 'Reiniciar' }).click()
+    await menu(page, 'Reiniciar')
     await page.getByRole('button', { name: option }).click()
     await expect.poll(async () => (await phase(page)).name).toBe(expected)
     const s = await state(page)
@@ -128,10 +128,11 @@ test('celular en horizontal: nada se desborda y la tarjeta cabe sobre el dock', 
   expect(await noOverflow(page)).toBe(true)
 })
 
-/** Recorre reparto, pistas, voto y resultado guardando la estructura (sin textos) de cada pantalla. */
+/** Recorre reparto, pistas, voto y resultado guardando la estructura (sin textos) de cada pantalla y el texto de la isla. */
 async function walk(page: Page, forceKind: RoundKind) {
   await startRound(page, { seed: 3, forceKind })
   const shots: Record<string, string[]> = { turno: [], tarjeta: [], pistas: [], votoTurno: [], voto: [], resultado: [] }
+  const skeleton = async (p: Page) => `${await skeletonOf(p)} | isla: ${await islaText(p)}`
   while ((await phase(page)).name === 'reveal') {
     shots.turno.push(await skeleton(page))
     await next(page)
@@ -152,7 +153,8 @@ async function walk(page: Page, forceKind: RoundKind) {
 test('indistinguible: una ronda sorpresa se ve igual que una normal salvo nombres y palabras', async ({ page }) => {
   const normal = await walk(page, 'normal')
   // Dentro de una ronda normal, la tarjeta del impostor y la del inocente son idénticas.
-  expect(new Set(normal.tarjeta).size).toBe(1)
+  // (la isla sí avanza: 1 de 4, 2 de 4…; aquí se compara solo la estructura)
+  expect(new Set(normal.tarjeta.map((x) => x.split(' | isla: ')[0])).size).toBe(1)
   for (const kind of ['sin-impostores', 'todos-impostores', 'uno-contra-todos', 'caos', 'broma'] as const) {
     const other = await walk(page, kind)
     for (const screen of ['turno', 'tarjeta', 'pistas', 'votoTurno', 'voto'] as const) {

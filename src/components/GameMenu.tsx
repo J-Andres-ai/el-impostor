@@ -1,57 +1,68 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ChevronLeft, CircleHelp, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { RulesSheet } from '@/components/RulesSheet'
+import { IslandAction, StatusIsland } from '@/components/StatusIsland'
 import { useBackGuard } from '@/hooks/useBackGuard'
 import { isMuted, setMuted } from '@/lib/sound'
+import { statusLabel } from '@/game/status'
 import type { Action, Dispatch } from '@/game/engine'
 import type { GameState } from '@/game/types'
 
 type Props = { state: GameState; dispatch: Dispatch }
 
+/** Barra superior: volver (solo en Jugadores) y la isla de estado con el menú. */
 export function GameMenu({ state, dispatch }: Props) {
   const [dialog, setDialog] = useState<'restart' | 'exit' | null>(null)
+  const [open, setOpen] = useState(false)
   const [muted, setMutedState] = useState(isMuted)
+  const pill = useRef<HTMLButtonElement>(null)
   const inRound = state.round !== null
-  useBackGuard(inRound, () => setDialog('exit'))
+  // Atrás del celular: primero cierra la isla; con ella cerrada, pide confirmar la salida.
+  useBackGuard(inRound, () => (open ? setOpen(false) : setDialog('exit')))
 
   const run = (action: Action) => {
     setDialog(null)
     dispatch(action)
   }
+  // Al cerrar Reglas o un diálogo, el foco vuelve a la isla (sus acciones ya no se ven).
+  const focusPill = (e: Event) => {
+    e.preventDefault()
+    pill.current?.focus()
+  }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 mx-auto flex max-w-(--columna) items-center gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 bg-[linear-gradient(var(--color-bg)_calc(100%-1.25rem),transparent)]">
+    <header className="fixed inset-x-0 top-0 z-40 mx-auto flex min-h-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] max-w-(--columna) items-start px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 bg-[linear-gradient(var(--color-bg)_calc(100%-1.25rem),transparent)]">
       {state.phase.name === 'setup' && (
         <Button variant="ghost" size="icon" aria-label="Volver al inicio" onClick={() => dispatch({ type: 'GO_HOME' })}>
           <ChevronLeft className="size-6" />
         </Button>
       )}
-      <div className="ml-auto flex gap-1">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Sonido"
+
+      <StatusIsland
+        label={statusLabel(state) ?? ''}
+        open={open}
+        onOpenChange={setOpen}
+        pillRef={pill}
+        className="absolute top-[max(0.5rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2"
+      >
+        <IslandAction
+          icon={muted ? VolumeX : Volume2}
+          label="Sonido"
           aria-pressed={!muted}
           onClick={() => { setMuted(!muted); setMutedState(!muted) }}
-        >
-          {muted ? <VolumeX className="size-6" /> : <Volume2 className="size-6" />}
-        </Button>
-        <RulesSheet>
-          <Button variant="ghost" size="icon" aria-label="Reglas">
-            <CircleHelp className="size-6" />
-          </Button>
+        />
+        <RulesSheet onCloseAutoFocus={focusPill}>
+          <IslandAction icon={CircleHelp} label="Reglas" onClick={() => setOpen(false)} />
         </RulesSheet>
         {inRound && (
-          <Button variant="ghost" size="icon" aria-label="Reiniciar" onClick={() => setDialog('restart')}>
-            <RotateCcw className="size-6" />
-          </Button>
+          <IslandAction icon={RotateCcw} label="Reiniciar" onClick={() => { setOpen(false); setDialog('restart') }} />
         )}
-      </div>
+      </StatusIsland>
 
-      <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
-        <DialogContent showCloseButton={false} className="gap-6 rounded-[var(--radius-card)] border p-6">
+      <Dialog open={dialog !== null} onOpenChange={(isOpen) => !isOpen && setDialog(null)}>
+        <DialogContent showCloseButton={false} onCloseAutoFocus={focusPill} className="gap-6 rounded-[var(--radius-card)] border p-6">
           <DialogHeader className="text-left">
             <DialogTitle className="placa text-4xl text-accent">
               {dialog === 'exit' ? '¿Salir de la ronda?' : '¿Reiniciar?'}

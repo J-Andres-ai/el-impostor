@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 
 // Texto exacto de docs/blueprint.md §1.4 "Reglas visibles". Nunca menciona las rondas sorpresa.
@@ -15,11 +15,14 @@ const RULES = [
   'A veces pasan cosas raras.',
 ]
 
-export function RulesSheet({ children }: { children: ReactNode }) {
+type Props = { children: ReactNode } & Pick<ComponentProps<typeof SheetContent>, 'onCloseAutoFocus'>
+
+/** `onCloseAutoFocus`: a dónde vuelve el foco al cerrar (la isla, cuando el disparador ya no se ve). */
+export function RulesSheet({ children, onCloseAutoFocus }: Props) {
   return (
     <Sheet>
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-(--columna) rounded-t-[var(--radius-card)] border-x px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <SheetContent side="bottom" onCloseAutoFocus={onCloseAutoFocus} className="mx-auto max-h-[85dvh] max-w-(--columna) rounded-t-[var(--radius-card)] border-x px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <SheetHeader className="px-0 pt-6">
           <SheetTitle className="placa text-5xl text-accent">Reglas</SheetTitle>
           <SheetDescription className="sr-only">Cómo se juega El Impostor</SheetDescription>

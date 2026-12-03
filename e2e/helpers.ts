@@ -11,6 +11,16 @@ export const phase = async (page: Page): Promise<Phase> => (await state(page)).p
 /** Botón principal del dock, ya armado (ignora toques en sus primeros 300 ms). */
 export const next = (page: Page) => page.locator('.dock [data-armed]').first().click()
 
+/** Isla de estado: la píldora y su texto. */
+export const pill = (page: Page) => page.getByRole('button', { name: /^Menú/ })
+export const islaText = (page: Page) => page.locator('.isla-pastilla').textContent()
+
+/** Abre la isla y toca una de sus acciones (Sonido, Reglas, Reiniciar). */
+export async function menu(page: Page, action: string) {
+  await pill(page).click()
+  await page.locator('#isla-acciones').getByRole('button', { name: action }).click()
+}
+
 /** Roles de la ronda por nombre: { impostores, inocentes }. */
 export async function roles(page: Page) {
   const s = await state(page)
