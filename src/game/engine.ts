@@ -47,7 +47,8 @@ export function nameErrors(players: Player[]): Record<PlayerId, 'vacio' | 'repet
   return errors
 }
 
-const debugAllowed = () => import.meta.env.DEV || import.meta.env.VITE_E2E === '1'
+/** Semilla, tipo forzado y window.__impostorDebug: solo en desarrollo o con VITE_E2E=1. */
+export const debugAllowed = () => import.meta.env.DEV || import.meta.env.VITE_E2E === '1'
 
 function newRound(state: GameState, seed?: number, forceKind?: RoundKind): GameState {
   const debug = debugAllowed()

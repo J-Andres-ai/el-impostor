@@ -6,9 +6,9 @@ export function SecretCard({ text }: { text: string }) {
   return (
     <div
       data-open="true"
-      className="t-panel-slide boleto @container grid aspect-[4/5] w-full place-items-center px-8 text-center"
+      className="t-panel-slide boleto grid aspect-[4/5] max-h-[calc(100dvh-11rem)] w-full place-items-center px-8 text-center [container-type:size]"
     >
-      <p className="font-display text-[clamp(2.75rem,17cqi,5.5rem)] leading-[0.95] font-black uppercase text-balance [overflow-wrap:anywhere]">
+      <p className="font-display text-[clamp(2rem,min(17cqi,24cqh),5.5rem)] leading-[0.95] font-black uppercase text-balance [overflow-wrap:anywhere]">
         {text}
       </p>
     </div>

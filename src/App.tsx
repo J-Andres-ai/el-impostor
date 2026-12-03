@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react'
-import { initialState, reducer } from '@/game/engine'
+import { initialState, reducer, debugAllowed } from '@/game/engine'
 import { load, save } from '@/game/storage'
 import { GameMenu } from '@/components/GameMenu'
 import { useWakeLock } from '@/hooks/useWakeLock'
@@ -13,7 +13,10 @@ import { End } from '@/screens/End'
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, () => load() ?? initialState)
-  useEffect(() => save(state), [state])
+  useEffect(() => {
+    save(state)
+    if (debugAllowed()) window.__impostorDebug = { state, dispatch }
+  }, [state])
   useWakeLock(state.round !== null)
 
   const props = { state, dispatch }

@@ -15,7 +15,7 @@ export function NextButton({ onPress, children, disabled }: { onPress: () => voi
     return () => clearTimeout(t)
   }, [])
   return (
-    <Button size="lg" disabled={disabled} onClick={() => armed && onPress()}>
+    <Button size="lg" disabled={disabled} data-armed={armed || undefined} onClick={() => armed && onPress()}>
       {children}
     </Button>
   )
