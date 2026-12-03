@@ -21,7 +21,7 @@ export function Clues({ state, dispatch }: { state: GameState; dispatch: Dispatc
 
       <div className="flex flex-1 flex-col justify-center gap-2">
         <p className="text-lg text-muted">Da su pista</p>
-        <h1 key={phase.index} className="animate-in fade-in-0 duration-(--duration-fast) placa text-[clamp(2.25rem,16cqi,6rem)] text-accent [overflow-wrap:anywhere]">{nameOf(current)}</h1>
+        <h1 key={phase.index} className="animate-in fade-in-0 duration-(--duration-fast) placa placa-pantalla text-accent [overflow-wrap:anywhere]">{nameOf(current)}</h1>
       </div>
 
       <ol aria-label="Orden de la vuelta" className="flex flex-wrap gap-x-3 gap-y-1 font-display text-xl font-bold uppercase">

@@ -33,11 +33,11 @@ export function Result({ state, dispatch }: { state: GameState; dispatch: Dispat
       <section aria-live="polite" className="anuncio flex flex-col gap-2 py-2">
         {record.expelled ? (
           <>
-            <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent [overflow-wrap:anywhere]">Sale {nameOf(record.expelled)}</h1>
+            <h1 className="placa placa-pantalla text-accent [overflow-wrap:anywhere]">Sale {nameOf(record.expelled)}</h1>
             <p className={`font-display text-3xl font-black uppercase text-balance ${tone}`}>{ANNOUNCEMENT[record.announcement]}</p>
           </>
         ) : (
-          <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent">{ANNOUNCEMENT.empate}</h1>
+          <h1 className="placa placa-pantalla text-accent">{ANNOUNCEMENT.empate}</h1>
         )}
       </section>
 

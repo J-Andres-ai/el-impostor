@@ -37,7 +37,7 @@ export function Setup({ state, dispatch }: { state: GameState; dispatch: Dispatc
   return (
     <main className="pantalla">
       <div className="flex items-start justify-between gap-2">
-        <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent">Jugadores</h1>
+        <h1 className="placa placa-pantalla text-accent">Jugadores</h1>
         <SurpriseToggle on={state.surprisesEnabled} onToggle={() => dispatch({ type: 'TOGGLE_SURPRISES' })} />
       </div>
 

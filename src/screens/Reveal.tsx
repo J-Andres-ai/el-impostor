@@ -22,7 +22,7 @@ export function Reveal({ state, dispatch }: { state: GameState; dispatch: Dispat
   if (phase.name === 'reveal-done') {
     return (
       <main className="pantalla justify-center">
-        <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent">Todos vieron su tarjeta</h1>
+        <h1 className="placa placa-pantalla text-accent">Todos vieron su tarjeta</h1>
         <p className="text-lg text-muted">Ahora, las pistas.</p>
         <div className="dock"><NextButton key={key} onPress={next}>Empezar</NextButton></div>
       </main>
@@ -46,7 +46,7 @@ export function Reveal({ state, dispatch }: { state: GameState; dispatch: Dispat
     <main className="pantalla justify-center">
       <div className="flex flex-col gap-2">
         <p className="text-lg text-muted">Turno de</p>
-        <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent [overflow-wrap:anywhere]">{name}</h1>
+        <h1 className="placa placa-pantalla text-accent [overflow-wrap:anywhere]">{name}</h1>
       </div>
       <p className="text-lg">Que los demás miren a otro lado.</p>
       <div className="dock">

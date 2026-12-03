@@ -17,7 +17,7 @@ export function Vote({ state, dispatch }: { state: GameState; dispatch: Dispatch
       <main className="pantalla justify-center">
         <div className="flex flex-col gap-2">
           <p className="text-lg text-muted">Turno de votar</p>
-          <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent [overflow-wrap:anywhere]">{nameOf(voter)}</h1>
+          <h1 className="placa placa-pantalla text-accent [overflow-wrap:anywhere]">{nameOf(voter)}</h1>
         </div>
         <p className="text-lg">Vota sin que nadie vea la pantalla.</p>
         <div className="dock">
@@ -29,7 +29,7 @@ export function Vote({ state, dispatch }: { state: GameState; dispatch: Dispatch
 
   return (
     <main className="pantalla">
-      <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent">¿Quién es?</h1>
+      <h1 className="placa placa-pantalla text-accent">¿Quién es?</h1>
       <div role="group" aria-label="Jugadores" className="grid grid-cols-2 gap-3 min-[600px]:grid-cols-3">
         {round.seats.filter((s) => s.alive).map((s) => {
           const self = s.playerId === voter

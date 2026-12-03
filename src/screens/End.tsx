@@ -37,7 +37,7 @@ export function End({ state, dispatch }: { state: GameState; dispatch: Dispatch 
         {round.kind !== 'normal' && (
           <p className="font-display text-2xl font-black uppercase text-muted">Esta ronda era: {KIND_LABEL[round.kind]}</p>
         )}
-        <h1 className="placa text-[clamp(2.25rem,16cqi,6rem)] text-accent">{title(phase.winner, round.kind)}</h1>
+        <h1 className="placa placa-pantalla text-accent">{title(phase.winner, round.kind)}</h1>
         {word && !caos && (
           <p className="text-lg">La palabra era <strong className="font-display text-2xl font-black uppercase">{word}</strong></p>
         )}

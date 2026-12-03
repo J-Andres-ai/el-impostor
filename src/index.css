@@ -97,6 +97,9 @@
   text-shadow: 0.045em 0.05em 0 var(--color-paint);
 }
 
+/* Tamaño de la placa de cada pantalla (Home usa uno mayor). */
+@utility placa-pantalla { font-size: clamp(2.25rem, 16cqi, 6rem); }
+
 /* Pantalla: columna de 30rem centrada, con espacio para el menú arriba y el dock abajo. */
 @utility pantalla {
   container-type: inline-size;
