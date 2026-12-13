@@ -1,21 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { WORDS } from '@/game/words'
 import { mulberry32, shuffle, weightedPick } from '@/game/rng'
-import { IMPOSTOR_ODDS } from '@/game/config'
+import { IMPOSTOR_ODDS, MAX_PLAYERS } from '@/game/config'
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
 describe('words', () => {
   const all = Object.values(WORDS).flat()
 
-  it('tiene 7 categorías × 40 = 280 entradas únicas', () => {
-    expect(Object.keys(WORDS)).toHaveLength(7)
-    for (const list of Object.values(WORDS)) expect(list).toHaveLength(40)
-    expect(new Set(all.map(norm)).size).toBe(280)
+  it('es una sola categoría de 27 entradas únicas', () => {
+    expect(Object.keys(WORDS)).toEqual(['todo'])
+    expect(all).toHaveLength(27)
+    expect(new Set(all.map(norm)).size).toBe(27)
   })
 
-  it('cada entrada tiene de 1 a 3 palabras', () => {
-    for (const w of all) expect(w.trim().split(/\s+/).length, w).toBeLessThanOrEqual(3)
+  // Caos da una palabra distinta a cada inocente, todas de la misma categoría: con 15 jugadores y 1 impostor son 14.
+  it('alcanza para Caos con el máximo de jugadores', () => {
+    expect(WORDS.todo.length).toBeGreaterThanOrEqual(MAX_PLAYERS - 1)
+  })
+
+  it('cada entrada tiene de 1 a 4 palabras', () => {
+    for (const w of all) expect(w.trim().split(/\s+/).length, w).toBeLessThanOrEqual(4) // La Tigresa del Oriente
   })
 })
 

@@ -3,8 +3,7 @@
 export type PlayerId = string // crypto.randomUUID()
 export interface Player { id: PlayerId; name: string }
 
-export type Category =
-  | 'comida' | 'animales' | 'lugares' | 'objetos' | 'profesiones' | 'futbol' | 'peru'
+export type Category = 'todo'
 
 export type RoundKind =
   | 'normal' | 'sin-impostores' | 'todos-impostores' | 'uno-contra-todos' | 'caos' | 'broma'

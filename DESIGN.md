@@ -85,7 +85,7 @@ Restricciones de §7.3 comprobadas en la página de prueba (capturas en `.impecc
 - **Placa de pantalla:** `placa text-[clamp(2.25rem,16cqi,6rem)] text-accent`, una por pantalla. Es el único amarillo grande además del botón principal.
 - **Boleto (`SecretCard`):** `boleto` + `t-panel-slide` (transitions.dev 07): 320 ms, 1.5 rem de subida y 2 px de blur. No recibe el rol.
 - **Ficha (`PlayerTile`):** `surface`, `radius-card`, `border`. Seleccionada: anillo `accent` de 3 px. Propia: opacidad 50 % y nota "Tú". El nombre va en display con `clamp(1.125rem,6cqi,1.5rem)`.
-- **Chips de categoría:** `ToggleGroup` outline de 48 px. Encendido: fondo `accent` y tinta `accent-ink`.
+- **Chips de categoría:** `ToggleGroup` outline de 48 px. Encendido: fondo `accent` y tinta `accent-ink`. Setup los oculta mientras haya una sola categoría (hoy: `todo`).
 - **Dock y menú:** los dos fijos, con un degradado hacia `bg` para que el contenido pase por debajo sin chocar.
 - **Result:** el anuncio va arriba y aterriza tras la pausa de suspenso (900 ms desde diciembre de 2026; ver Vibración y game feel); las barras crecen en ola (0, 40, 70, 92… tope 160 ms). Tiempos idénticos para los cuatro anuncios.
 - **`NextButton`:** ignora los toques de sus primeros 300 ms tras cada cambio de fase, sin cambio visual.

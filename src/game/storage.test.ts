@@ -21,6 +21,26 @@ const midRound = (): GameState => {
 }
 
 describe('storage', () => {
+  it('una partida guardada con las categorías de antes (comida, perú…) usa las actuales y conserva la ronda', () => {
+    const s = midRound()
+    const old = { ...s, categories: ['comida', 'peru'], usedWords: { comida: ['Pizza'], peru: ['Combi'] } }
+    store.set(STORAGE_KEY, JSON.stringify(old))
+    const loaded = load()!
+    expect(loaded.categories).toEqual(initialState.categories)
+    expect(loaded.usedWords).toEqual(initialState.usedWords)
+    expect(loaded.round).toEqual(s.round)
+    expect(loaded.phase).toEqual(s.phase)
+  })
+
+  it('conserva la categoría vigente y sus palabras usadas, y repara una lista dañada', () => {
+    const s = midRound()
+    store.set(STORAGE_KEY, JSON.stringify({ ...s, categories: ['comida', 'todo'], usedWords: { todo: ['Goku'] } }))
+    expect(load()!.categories).toEqual(['todo'])
+    expect(load()!.usedWords).toEqual({ todo: ['Goku'] })
+    store.set(STORAGE_KEY, JSON.stringify({ ...s, usedWords: { todo: 'roto' } }))
+    expect(load()!.usedWords).toEqual({ todo: [] })
+  })
+
   it('sin nada guardado devuelve null', () => {
     expect(load()).toBeNull()
   })

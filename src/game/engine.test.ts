@@ -75,10 +75,10 @@ describe('setup', () => {
   it('SET_CATEGORIES exige al menos una y TOGGLE_SURPRISES invierte', () => {
     const s = reducer(initialState, { type: 'GO_SETUP' })
     expect(reducer(s, { type: 'SET_CATEGORIES', categories: [] })).toBe(s)
-    expect(reducer(s, { type: 'SET_CATEGORIES', categories: ['peru'] }).categories).toEqual(['peru'])
+    expect(reducer(s, { type: 'SET_CATEGORIES', categories: ['todo'] }).categories).toEqual(['todo'])
     expect(reducer(s, { type: 'TOGGLE_SURPRISES' }).surprisesEnabled).toBe(true)
     expect(reducer(initialState, { type: 'TOGGLE_SURPRISES' })).toBe(initialState)
-    expect(reducer(initialState, { type: 'SET_CATEGORIES', categories: ['peru'] })).toBe(initialState)
+    expect(reducer(initialState, { type: 'SET_CATEGORIES', categories: ['todo'] })).toBe(initialState)
   })
 
   it('START_ROUND exige 4 nombres válidos y recorta espacios', () => {
@@ -292,7 +292,7 @@ describe('reinicios', () => {
   })
 
   it('NEW_GAME vuelve a setup conservando nombres y categorías; GO_HOME a home', () => {
-    const s = apply(start(5), { type: 'SET_CATEGORIES', categories: ['peru'] })
+    const s = apply(start(5), { type: 'SET_CATEGORIES', categories: ['todo'] })
     const g = reducer(s, { type: 'NEW_GAME' })
     expect(g.phase).toEqual({ name: 'setup' })
     expect(g.round).toBeNull()

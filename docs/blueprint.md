@@ -214,8 +214,7 @@ No hay base de datos. Todo el estado es un objeto serializable que vive en `useR
 export type PlayerId = string;                       // crypto.randomUUID()
 export interface Player { id: PlayerId; name: string }
 
-export type Category =
-  | 'comida' | 'animales' | 'lugares' | 'objetos' | 'profesiones' | 'futbol' | 'peru';
+export type Category = 'todo'; // una sola categoría desde diciembre de 2026 (ver §9 Paso 3)
 
 export type RoundKind =
   | 'normal' | 'sin-impostores' | 'todos-impostores' | 'uno-contra-todos' | 'caos' | 'broma';
@@ -372,7 +371,7 @@ Los textos de los anuncios son exactamente los de la sección 1.4. Desde `result
 | Fase | Pantalla | Qué muestra | Acción principal (botón inferior, ancho completo) |
 |---|---|---|---|
 | home | Home | Logotipo tipográfico "El Impostor" y menú | Jugar · Reglas (secundario) |
-| setup | Setup | Lista editable de nombres, chips de categorías, interruptor sorpresa en la esquina superior derecha | Empezar (desactivado con < 4 nombres válidos, con ayuda "Faltan N jugadores") |
+| setup | Setup | Lista editable de nombres, chips de categorías (ocultos con una sola), interruptor sorpresa en la esquina superior derecha | Empezar (desactivado con < 4 nombres válidos, con ayuda "Faltan N jugadores") |
 | reveal (showing=false) | Reveal | "Turno de **Ana**" e indicación "Que los demás miren a otro lado" | Siguiente |
 | reveal (showing=true) | Reveal | `SecretCard` con la palabra o "Eres el impostor" | Siguiente (oculta y pasa al siguiente) |
 | reveal-done | Reveal | "Todos vieron su tarjeta" | Empezar |
@@ -502,7 +501,7 @@ Con el brief de la sección 7.1, usa `/ui-ux-pro-max` para elegir estilo, paleta
 **Entregable:** `DESIGN.md` completo y tokens aplicados. Ninguna pantalla se construye antes de este paso.
 
 **Paso 3: Tipos, configuración, PRNG y banco de palabras**
-Crea `types.ts` (sección 4.1), `config.ts` (probabilidades, 1/6, mínimo de 4, máximo de 15, largo máximo de nombre 20) y `rng.ts` (mulberry32, `shuffle` Fisher–Yates y `weightedPick`). Llena `words.ts` con 7 categorías × 40 palabras: sustantivos comunes y conocidos en Perú, de 1 a 3 palabras, sin repetir entre categorías. Ejemplos: Comida (pizza, ceviche, sushi, helado, lomo saltado), Animales (perro, llama, delfín, pingüino, cóndor), Lugares (playa, aeropuerto, hospital, cine, discoteca), Objetos (paraguas, celular, espejo, mochila, reloj), Profesiones (bombero, médico, chef, profesor, piloto), Fútbol (penal, arquero, tarjeta roja, offside, clásico) y Perú (Machu Picchu, Inca Kola, combi, chifa, Gamarra).
+Crea `types.ts` (sección 4.1), `config.ts` (probabilidades, 1/6, mínimo de 4, máximo de 15, largo máximo de nombre 20) y `rng.ts` (mulberry32, `shuffle` Fisher–Yates y `weightedPick`). Llena `words.ts` con **una sola categoría (`todo`) de 27 palabras** que eligió el usuario (diciembre de 2026): Messi, Cristiano Ronaldo, Alianza Lima, Universitario, Real Madrid, Barcelona, Goku, Shrek, Bob Esponja, Los Simpson, Peppa Pig, Rayo McQueen, GTA 6, Minecraft, Fortnite, Free Fire, Roblox, Titanic, Spider-Man, Doomsday, Tongo, La Tigresa del Oriente, Susy Díaz, Taylor Swift, Yape, UNT y Samanamud. Pueden tener hasta 4 palabras. Va en una sola categoría porque Caos reparte una palabra distinta a cada inocente, todas de la misma categoría (hasta 14 con 15 jugadores): partirla en categorías más chicas lo rompería. Mientras haya una sola categoría, Setup no muestra los chips. Las 7 categorías originales de 40 palabras se reemplazaron por completo.
 **Entregable:** los tipos compilan y `words.ts` tiene 280 entradas únicas (test).
 
 **Paso 4: Sorteo (`draw.ts`) con TDD**

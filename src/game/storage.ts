@@ -1,6 +1,6 @@
 // Persistencia en localStorage con versión (docs/blueprint.md §4.3).
 import { initialState } from '@/game/engine'
-import type { GameState, Player } from '@/game/types'
+import type { Category, GameState, Player } from '@/game/types'
 
 export const STORAGE_KEY = 'el-impostor:v1'
 
@@ -39,9 +39,23 @@ export function load(): GameState | null {
   // Versión desconocida o partida que no se puede mostrar: se pierde la ronda, no los nombres.
   if (data.version !== 1 || !isPlayable(data as GameState)) return { ...initialState, players: data.players }
 
-  const state = data as GameState
+  const state = withCurrentCategories(data as GameState)
   // La tarjeta nunca queda a la vista tras recargar.
   return state.phase.name === 'reveal' ? { ...state, phase: { ...state.phase, showing: false } } : state
+}
+
+/**
+ * Una partida guardada con categorías de una versión anterior (comida, animales…) ya no tiene palabras:
+ * sortear con ellas rompería la app. Se descartan y la ronda en curso sigue intacta.
+ */
+function withCurrentCategories(state: GameState): GameState {
+  const current = Object.keys(initialState.usedWords) as Category[]
+  const kept = state.categories.filter((c) => current.includes(c))
+  return {
+    ...state,
+    categories: kept.length > 0 ? kept : initialState.categories,
+    usedWords: Object.fromEntries(current.map((c) => [c, Array.isArray(state.usedWords[c]) ? state.usedWords[c] : []])) as Record<Category, string[]>,
+  }
 }
 
 export function save(state: GameState): void {

@@ -109,34 +109,32 @@ describe('draw: palabras y categorías', () => {
   it('no repite palabras hasta agotar la categoría y luego reinicia la lista', () => {
     let used = emptyUsed()
     const seen: string[] = []
-    for (let i = 0; i < 40; i++) {
-      const { round, usedWords } = draw({ players: players(5), categories: ['animales'], surprisesEnabled: false, usedWords: used, seed: i, forceKind: 'normal' })
+    const total = WORDS.todo.length
+    for (let i = 0; i < total; i++) {
+      const { round, usedWords } = draw({ players: players(5), categories: ['todo'], surprisesEnabled: false, usedWords: used, seed: i, forceKind: 'normal' })
       seen.push(round.seats.find((s) => s.word)!.word!)
       used = usedWords
     }
-    expect(new Set(seen).size).toBe(40)
-    const next = draw({ players: players(5), categories: ['animales'], surprisesEnabled: false, usedWords: used, seed: 99, forceKind: 'normal' })
-    expect(next.usedWords.animales).toHaveLength(1)
+    expect(new Set(seen).size).toBe(total)
+    const next = draw({ players: players(5), categories: ['todo'], surprisesEnabled: false, usedWords: used, seed: 99, forceKind: 'normal' })
+    expect(next.usedWords.todo).toHaveLength(1)
   })
 
   it('Caos reinicia la categoría si no quedan palabras suficientes', () => {
-    const used = { ...emptyUsed(), comida: WORDS.comida.slice(0, 35) }
-    const { round, usedWords } = draw({ players: players(15), categories: ['comida'], surprisesEnabled: false, usedWords: used, seed: 3, forceKind: 'caos' })
+    const used = { ...emptyUsed(), todo: WORDS.todo.slice(0, 20) } // quedan 7: no alcanzan para 12 o más inocentes
+    const { round, usedWords } = draw({ players: players(15), categories: ['todo'], surprisesEnabled: false, usedWords: used, seed: 3, forceKind: 'caos' })
     const words = round.seats.filter((s) => s.word).map((s) => s.word!)
     expect(new Set(words).size).toBe(words.length)
-    expect(usedWords.comida).toHaveLength(words.length)
+    expect(words.length).toBeGreaterThanOrEqual(12)
+    expect(usedWords.todo).toHaveLength(words.length)
   })
 
-  it('solo usa las categorías elegidas y es determinista con la misma semilla', () => {
-    for (let seed = 0; seed < 500; seed++) {
-      const r = draw({ players: players(7), categories: ['futbol', 'peru'], surprisesEnabled: true, usedWords: emptyUsed(), seed })
-      if (r.round.category) expect(['futbol', 'peru']).toContain(r.round.category)
-    }
+  it('es determinista con la misma semilla', () => {
     expect(run(9, 1234, { surprisesEnabled: true })).toEqual(run(9, 1234, { surprisesEnabled: true }))
   })
 
   it('una ronda de Todos impostores no gasta palabras', () => {
-    const { usedWords } = draw({ players: players(6), categories: ['lugares'], surprisesEnabled: false, usedWords: emptyUsed(), seed: 5, forceKind: 'todos-impostores' })
-    expect(usedWords.lugares).toEqual([])
+    const { usedWords } = draw({ players: players(6), categories: ['todo'], surprisesEnabled: false, usedWords: emptyUsed(), seed: 5, forceKind: 'todos-impostores' })
+    expect(usedWords.todo).toEqual([])
   })
 })

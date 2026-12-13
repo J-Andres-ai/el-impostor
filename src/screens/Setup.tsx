@@ -8,10 +8,8 @@ import { MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS } from '@/game/config'
 import { nameErrors, type Dispatch } from '@/game/engine'
 import type { Category, GameState, Player } from '@/game/types'
 
-const CATEGORY_LABELS: Record<Category, string> = {
-  comida: 'Comida', animales: 'Animales', lugares: 'Lugares', objetos: 'Objetos',
-  profesiones: 'Profesiones', futbol: 'Fútbol', peru: 'Perú',
-}
+const CATEGORY_LABELS: Record<Category, string> = { todo: 'Todo' }
+const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[]
 
 const ERROR_TEXT = { vacio: 'Escribe un nombre.', repetido: 'Ya hay alguien con ese nombre.' }
 
@@ -84,7 +82,8 @@ export function Setup({ state, dispatch }: { state: GameState; dispatch: Dispatc
         </Button>
       </form>
 
-      <section className="flex flex-col gap-3 pt-4">
+      {/* Con una sola categoría el chip no sirve de nada (no se puede apagar): se muestra desde que haya dos. */}
+      {CATEGORIES.length > 1 && <section className="flex flex-col gap-3 pt-4">
         <h2 className="font-display text-2xl font-black uppercase">Categorías</h2>
         <ToggleGroup
           type="multiple"
@@ -93,11 +92,11 @@ export function Setup({ state, dispatch }: { state: GameState; dispatch: Dispatc
           onValueChange={(v) => v.length && dispatch({ type: 'SET_CATEGORIES', categories: v as Category[] })}
           className="w-full flex-wrap"
         >
-          {(Object.keys(CATEGORY_LABELS) as Category[]).map((c) => (
+          {CATEGORIES.map((c) => (
             <ToggleGroupItem key={c} value={c}>{CATEGORY_LABELS[c]}</ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </section>
+      </section>}
 
       <div className="dock">
         {help && <p className="text-center text-muted" aria-live="polite">{help}</p>}
